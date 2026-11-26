@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Daily Doozy</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="bar">
+      <div class="head">
+        <div class="eyebrow">Dailies <span class="dot">·</span> <span id="date"></span></div>
+        <div class="count"><span id="doneCount">0</span><span class="of">/<span id="totalCount">0</span></span><span class="sub" id="summary"></span></div>
+      </div>
+    </header>
+
+    <main id="list" class="list"></main>
+
+    <section id="settings" class="list hidden">
+      <div id="editor"></div>
+      <div class="settings-actions">
+        <button id="addGameBtn">+ Add game</button>
+        <button id="cancelBtn">Cancel</button>
+        <button id="doneBtn" class="primary">Save</button>
+      </div>
+      <p class="hint">Times are your computer's clock. For a server in another region, enter when it resets for you.</p>
+    </section>
+  </div>
+  <script src="api.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

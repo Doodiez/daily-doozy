@@ -1,0 +1,4 @@
+/target/
+/gen/
+# local build settings (machine-specific paths)
+/.cargo/
