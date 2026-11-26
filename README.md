@@ -12,6 +12,8 @@ Open the game, and today's box ticks itself.
 ![Size](https://img.shields.io/badge/size-~3.5%20MB-8b6dff?style=flat-square)
 ![Offline](https://img.shields.io/badge/no%20account-100%25%20offline-3ee6b0?style=flat-square)
 
+<a href="https://github.com/Doodiez/daily-doozy/releases/latest"><img src="https://img.shields.io/github/v/release/Doodiez/daily-doozy?style=for-the-badge&label=Download&color=8b6dff&logo=windows&logoColor=white" alt="Download the latest release" /></a>
+
 <br>
 
 <img src="docs/hero.png" alt="Daily Doozy in dark and light themes" width="100%" />
@@ -63,14 +65,17 @@ Choose **+ Add game** and pick the game's `.exe`. Its name and icon are filled i
 
 ## 🚀 Get started
 
-1. **Build it** (see [Build from source](#-build-from-source)) to get `daily-doozy.exe`.
-2. Put it somewhere permanent, for example `%LOCALAPPDATA%\Programs\Daily Doozy\`, and run it.
+1. **Download** `DailyDoozy-x.y.z-x64.exe` from the [latest release](https://github.com/Doodiez/daily-doozy/releases/latest), or [build it yourself](#-build-from-source).
+2. Put it somewhere permanent, for example `%LOCALAPPDATA%\Programs\Daily Doozy\`, and run it. Nothing to install.
 3. Right-click the tray icon → **Edit games…** → **+ Add game**, and pick your game's `.exe`.
 
 That's it. **Start with Windows** turns itself on the first time, and you can turn it off in the tray menu.
 
 > [!TIP]
 > Pick the game's own `.exe` rather than its launcher. Then the day only ticks when you're actually in the game.
+
+> [!NOTE]
+> The `.exe` isn't code-signed, so Windows SmartScreen may say *"Windows protected your PC"* the first time. Click **More info** → **Run anyway**. You can check the file against the SHA-256 shown on the release page.
 
 <br>
 
