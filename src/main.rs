@@ -336,6 +336,7 @@ fn main() {
         return; // already running
     }
     system::migrate_from_gacha_daily();
+    system::repair_startup();
     system::register_app_id(APP_ICON_PNG);
 
     tauri::Builder::default()

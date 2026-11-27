@@ -12,7 +12,8 @@ use windows::UI::Notifications::{ToastNotification, ToastNotificationManager};
 use windows::Win32::UI::Shell::{SetCurrentProcessExplicitAppUserModelID, ShellExecuteW};
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use winreg::enums::HKEY_CURRENT_USER;
-use winreg::RegKey;
+use winreg::enums::REG_BINARY;
+use winreg::{RegKey, RegValue};
 
 pub const APP_ID: &str = "DailyDoozy.Widget";
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -116,12 +117,39 @@ fn exe_command() -> String {
     format!("\"{}\"", exe.display())
 }
 
-pub fn startup_enabled() -> bool {
+/// Windows 11 also keeps an on/off switch per startup entry (Settings > Apps > Startup).
+/// On newer builds an entry with no switch saved is skipped at sign-in, so we write
+/// "on" ourselves. First byte: even = on, odd = turned off by the user.
+const APPROVED_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+
+fn approved_state() -> Option<bool> {
+    let key = RegKey::predef(HKEY_CURRENT_USER).open_subkey(APPROVED_KEY).ok()?;
+    let v = key.get_raw_value(RUN_VALUE).ok()?;
+    v.bytes.first().map(|b| b % 2 == 0)
+}
+
+fn set_approved(on: bool) {
+    if let Ok((key, _)) = RegKey::predef(HKEY_CURRENT_USER).create_subkey(APPROVED_KEY) {
+        if on {
+            let bytes = vec![2u8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            let _ = key.set_raw_value(RUN_VALUE, &RegValue { bytes, vtype: REG_BINARY });
+        } else {
+            let _ = key.delete_value(RUN_VALUE);
+        }
+    }
+}
+
+fn run_entry_is_ours() -> bool {
     RegKey::predef(HKEY_CURRENT_USER)
         .open_subkey(RUN_KEY)
         .and_then(|k| k.get_value::<String, _>(RUN_VALUE))
         .map(|v| v == exe_command())
         .unwrap_or(false)
+}
+
+/// On only if Windows will actually run it: our entry exists and isn't switched off.
+pub fn startup_enabled() -> bool {
+    run_entry_is_ours() && approved_state() == Some(true)
 }
 
 pub fn set_startup(on: bool) {
@@ -131,6 +159,15 @@ pub fn set_startup(on: bool) {
         } else {
             let _ = key.delete_value(RUN_VALUE);
         }
+    }
+    set_approved(on);
+}
+
+/// Fixes entries written by 1.0.0, which set the startup entry but not the switch, so
+/// Windows skipped them. Leaves it alone if you turned it off in Settings.
+pub fn repair_startup() {
+    if run_entry_is_ours() && approved_state().is_none() {
+        set_approved(true);
     }
 }
 
